@@ -1,4 +1,9 @@
 package org.josneto.gastos.dto;
 
-public record NovaCategoria(String nome) {
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
+
+public record NovaCategoria(
+        @NotBlank @Size(max = 60)
+        String nome) {
 }

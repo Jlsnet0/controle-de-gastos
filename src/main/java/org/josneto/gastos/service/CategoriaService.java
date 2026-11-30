@@ -1,11 +1,11 @@
 package org.josneto.gastos.service;
 
+import org.josneto.gastos.dto.NovaCategoria;
 import org.josneto.gastos.model.Categoria;
 import org.josneto.gastos.repository.CategoriaRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.Optional;
 
 @Service
 public class CategoriaService {
@@ -26,20 +26,21 @@ public class CategoriaService {
     }
 
     public Categoria buscarPorId(Long id){
-        return repository.findById(id).orElseThrow();
+        return buscarEntidade(id);
     }
 
-    public Categoria atualizar(Long id, Categoria obj){
-            Categoria categoria = repository.getReferenceById(id);
-            atualizarDados(categoria, obj);
+    public Categoria atualizar(Long id, NovaCategoria obj){
+            Categoria categoria = buscarEntidade(id);
+            categoria.setNome(obj.nome());
             return repository.save(categoria);
     }
 
-    private void atualizarDados(Categoria categoria, Categoria obj) {
-        categoria.setNome(obj.getNome());
+    public void remover(Long id){
+        buscarEntidade(id);
+        repository.deleteById(id);
     }
 
-    public void remover(Long id){
-        repository.deleteById(id);
+    private Categoria buscarEntidade(Long id){
+        return repository.findById(id).orElseThrow(() -> new RuntimeException("Categoria não encontrada"));
     }
 }

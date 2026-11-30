@@ -1,5 +1,6 @@
 package org.josneto.gastos.controller;
 
+import jakarta.validation.Valid;
 import org.josneto.gastos.dto.TransacaoRequest;
 import org.josneto.gastos.dto.TransacaoResponse;
 import org.josneto.gastos.service.TransacaoService;
@@ -32,13 +33,13 @@ public class TransacaoController {
     }
 
     @PostMapping
-    public ResponseEntity<TransacaoResponse> criar(@RequestBody TransacaoRequest dto){
+    public ResponseEntity<TransacaoResponse> criar(@Valid @RequestBody TransacaoRequest dto){
         TransacaoResponse t = service.criar(dto);
         return ResponseEntity.status(HttpStatus.CREATED).body(t);
     }
 
     @PutMapping(value = "/{id}")
-    public ResponseEntity<TransacaoResponse> atualizar(@PathVariable Long id, @RequestBody TransacaoRequest req){
+    public ResponseEntity<TransacaoResponse> atualizar(@PathVariable Long id,@Valid @RequestBody TransacaoRequest req){
         TransacaoResponse t = service.atualizar(id, req);
         return ResponseEntity.ok().body(t);
     }

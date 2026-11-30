@@ -1,5 +1,6 @@
 package org.josneto.gastos.controller;
 
+import jakarta.validation.Valid;
 import org.josneto.gastos.dto.NovaCategoria;
 import org.josneto.gastos.model.Categoria;
 import org.josneto.gastos.service.CategoriaService;
@@ -25,7 +26,7 @@ public class CategoriaController {
     }
 
     @PostMapping
-    public ResponseEntity<Categoria> criar(@RequestBody NovaCategoria dto){
+    public ResponseEntity<Categoria> criar(@Valid @RequestBody NovaCategoria dto){
         Categoria novaCategoria = service.criar(dto.nome());
         return ResponseEntity.status(HttpStatus.CREATED).body(novaCategoria);
     }
@@ -37,9 +38,9 @@ public class CategoriaController {
     }
 
     @PutMapping(value = "/{id}")
-    public ResponseEntity<Categoria> atualizar(@PathVariable Long id, @RequestBody Categoria categoria){
-        categoria = service.atualizar(id, categoria);
-        return ResponseEntity.ok().body(categoria);
+    public ResponseEntity<Categoria> atualizar(@PathVariable Long id, @Valid @RequestBody NovaCategoria categoria){
+        Categoria c = service.atualizar(id, categoria);
+        return ResponseEntity.ok().body(c);
     }
 
     @DeleteMapping(value = "/{id}")
