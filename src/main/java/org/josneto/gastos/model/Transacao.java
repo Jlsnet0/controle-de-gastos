@@ -3,14 +3,13 @@ package org.josneto.gastos.model;
 import jakarta.persistence.*;
 import org.josneto.gastos.model.enums.TipoTransacao;
 
-import java.io.Serializable;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Objects;
 
 @Entity
 @Table(name = "transacoes")
-public class Transacao implements Serializable {
+public class Transacao {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

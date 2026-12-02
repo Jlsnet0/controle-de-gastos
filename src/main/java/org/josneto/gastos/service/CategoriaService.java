@@ -1,6 +1,7 @@
 package org.josneto.gastos.service;
 
 import org.josneto.gastos.dto.NovaCategoria;
+import org.josneto.gastos.exception.RecursoNaoEncontradoException;
 import org.josneto.gastos.model.Categoria;
 import org.josneto.gastos.repository.CategoriaRepository;
 import org.springframework.stereotype.Service;
@@ -41,6 +42,6 @@ public class CategoriaService {
     }
 
     private Categoria buscarEntidade(Long id){
-        return repository.findById(id).orElseThrow(() -> new RuntimeException("Categoria não encontrada"));
+        return repository.findById(id).orElseThrow(() -> new RecursoNaoEncontradoException("Categoria não encontrada"));
     }
 }

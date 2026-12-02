@@ -2,12 +2,11 @@ package org.josneto.gastos.model;
 
 import jakarta.persistence.*;
 
-import java.io.Serializable;
 import java.util.Objects;
 
 @Entity
 @Table(name =  "categorias")
-public class Categoria implements Serializable {
+public class Categoria  {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

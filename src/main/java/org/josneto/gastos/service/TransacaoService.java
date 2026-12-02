@@ -2,9 +2,9 @@ package org.josneto.gastos.service;
 
 import org.josneto.gastos.dto.TransacaoRequest;
 import org.josneto.gastos.dto.TransacaoResponse;
+import org.josneto.gastos.exception.RecursoNaoEncontradoException;
 import org.josneto.gastos.model.Categoria;
 import org.josneto.gastos.model.Transacao;
-import org.josneto.gastos.repository.CategoriaRepository;
 import org.josneto.gastos.repository.TransacaoRepository;
 import org.springframework.stereotype.Service;
 
@@ -14,15 +14,16 @@ import java.util.List;
 public class TransacaoService {
 
     private final TransacaoRepository repository;
-    private final CategoriaRepository categoriaRepository;
+    private final CategoriaService categoriaService;
+    
 
-    public TransacaoService(TransacaoRepository repository, CategoriaRepository categoriaRepository) {
+    public TransacaoService(TransacaoRepository repository, CategoriaService categoriaService) {
         this.repository = repository;
-        this.categoriaRepository = categoriaRepository;
+        this.categoriaService = categoriaService;
     }
 
     public TransacaoResponse criar(TransacaoRequest req){
-        Categoria categoria = buscarCategoria(req.categoriaId());
+        Categoria categoria = categoriaService.buscarPorId(req.categoriaId());
         Transacao transacao = new Transacao();
         transacao.setDescricao(req.descricao());
         transacao.setValor(req.valor());
@@ -51,7 +52,7 @@ public class TransacaoService {
 
     public TransacaoResponse atualizar(Long id, TransacaoRequest req){
         Transacao transacao = buscarEntidade(id);
-        Categoria categoria = buscarCategoria(req.categoriaId());
+        Categoria categoria = categoriaService.buscarPorId(req.categoriaId());
         transacao.setDescricao(req.descricao());
         transacao.setValor(req.valor());
         transacao.setData(req.data());
@@ -61,15 +62,10 @@ public class TransacaoService {
         return paraResponse(repository.save(transacao));
     }
 
-    private Categoria buscarCategoria(Long id){
-        return categoriaRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Categoria não encontrada."));
-    }
-
     private Transacao buscarEntidade(Long id) {
         return repository
                 .findById(id)
-                .orElseThrow(() -> new RuntimeException("Transação não encontrada"));
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Transação não encontrada"));
     }
 
     private TransacaoResponse paraResponse(Transacao t) {
