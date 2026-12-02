@@ -3,11 +3,17 @@ package org.josneto.gastos.controller;
 import jakarta.validation.Valid;
 import org.josneto.gastos.dto.TransacaoRequest;
 import org.josneto.gastos.dto.TransacaoResponse;
+import org.josneto.gastos.model.enums.TipoTransacao;
 import org.josneto.gastos.service.TransacaoService;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
 import java.util.List;
 
 @RestController
@@ -27,8 +33,12 @@ public class TransacaoController {
     }
 
     @GetMapping
-    public ResponseEntity<List<TransacaoResponse>> listar(){
-        List<TransacaoResponse> t = service.listar();
+    public ResponseEntity<Page<TransacaoResponse>> listar(
+            @RequestParam(required = false)LocalDate inicio,
+            @RequestParam(required = false)LocalDate fim,
+            @RequestParam(name = "tipo", required = false)TipoTransacao tipoTransacao,
+            @PageableDefault(size = 10, sort = "data", direction = Sort.Direction.DESC)Pageable pageable){
+        Page<TransacaoResponse> t = service.listar(inicio, fim, tipoTransacao, pageable);
         return ResponseEntity.ok().body(t);
     }
 

@@ -5,10 +5,13 @@ import org.josneto.gastos.dto.TransacaoResponse;
 import org.josneto.gastos.exception.RecursoNaoEncontradoException;
 import org.josneto.gastos.model.Categoria;
 import org.josneto.gastos.model.Transacao;
+import org.josneto.gastos.model.enums.TipoTransacao;
 import org.josneto.gastos.repository.TransacaoRepository;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
-import java.util.List;
+import java.time.LocalDate;
 
 @Service
 public class TransacaoService {
@@ -42,12 +45,18 @@ public class TransacaoService {
         repository.deleteById(id);
     }
 
-    public List<TransacaoResponse> listar(){
-        return repository
-                .findAll()
-                .stream()
-                .map(transacao -> paraResponse(transacao))
-                .toList();
+    public Page<TransacaoResponse> listar(LocalDate inicio, LocalDate fim, TipoTransacao tipoTransacao, Pageable  pageable){
+        Page<Transacao> transacoes;
+        if (tipoTransacao != null && inicio != null && fim != null){
+            transacoes = repository.findByTipoTransacaoAndDataBetween(tipoTransacao, inicio, fim, pageable);
+        } else if (inicio != null && fim != null) {
+            transacoes = repository.findByDataBetween(inicio, fim, pageable);
+        } else if (tipoTransacao != null) {
+            transacoes = repository.findByTipoTransacao(tipoTransacao, pageable);
+        } else {
+            transacoes = repository.findAllByOrderByDataDesc(pageable);
+        }
+        return transacoes.map(this::paraResponse);
     }
 
     public TransacaoResponse atualizar(Long id, TransacaoRequest req){
