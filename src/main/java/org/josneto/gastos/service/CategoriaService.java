@@ -2,8 +2,10 @@ package org.josneto.gastos.service;
 
 import org.josneto.gastos.dto.NovaCategoria;
 import org.josneto.gastos.exception.RecursoNaoEncontradoException;
+import org.josneto.gastos.exception.RegraNegocioException;
 import org.josneto.gastos.model.Categoria;
 import org.josneto.gastos.repository.CategoriaRepository;
+import org.josneto.gastos.repository.TransacaoRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -12,10 +14,12 @@ import java.util.List;
 public class CategoriaService {
 
     private final CategoriaRepository repository;
+    private final TransacaoRepository transacaoRepository;
 
 
-    public CategoriaService(CategoriaRepository repository) {
+    public CategoriaService(CategoriaRepository repository, TransacaoRepository transacaoRepository) {
         this.repository = repository;
+        this.transacaoRepository = transacaoRepository;
     }
 
     public List<Categoria> listar(){
@@ -23,6 +27,9 @@ public class CategoriaService {
     }
 
     public Categoria criar(String nome){
+        if (repository.existsByNome(nome)){
+            throw new RegraNegocioException("Nome em uso");
+        }
         return repository.save(new Categoria(null, nome));
     }
 
@@ -38,6 +45,9 @@ public class CategoriaService {
 
     public void remover(Long id){
         buscarEntidade(id);
+        if(transacaoRepository.existsByCategoriaId(id)){
+            throw new RegraNegocioException("Categoria em uso");
+        }
         repository.deleteById(id);
     }
 
