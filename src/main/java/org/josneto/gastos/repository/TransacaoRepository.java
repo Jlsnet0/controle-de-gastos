@@ -1,5 +1,6 @@
 package org.josneto.gastos.repository;
 
+import org.josneto.gastos.dto.TotalPorCategoria;
 import org.josneto.gastos.model.Transacao;
 import org.josneto.gastos.model.enums.TipoTransacao;
 import org.springframework.data.domain.Page;
@@ -10,6 +11,7 @@ import org.springframework.data.repository.query.Param;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.List;
 
 public interface TransacaoRepository extends JpaRepository<Transacao, Long> {
     boolean existsByCategoriaId(Long categoriaId);
@@ -29,4 +31,19 @@ public interface TransacaoRepository extends JpaRepository<Transacao, Long> {
     BigDecimal somar(@Param("tipo") TipoTransacao tipoTransacao,
                      @Param("inicio") LocalDate inicio,
                      @Param("fim") LocalDate fim);
+
+    @Query("""
+    SELECT new org.josneto.gastos.dto.TotalPorCategoria(
+        c.nome, SUM(t.valor))
+    FROM Transacao t JOIN t.categoria c 
+    WHERE t.tipoTransacao = :tipo 
+    AND t.data BETWEEN :inicio AND :fim 
+    GROUP BY c.nome 
+    ORDER BY SUM(t.valor) DESC 
+""")
+    List<TotalPorCategoria>  totalPorCategoria(
+            @Param("tipo") TipoTransacao tipoTransacao,
+            @Param("inicio") LocalDate inicio,
+            @Param("fim") LocalDate fim
+    );
 }

@@ -1,6 +1,7 @@
 package org.josneto.gastos.service;
 
 import org.josneto.gastos.dto.SaldoResponse;
+import org.josneto.gastos.dto.TotalPorCategoria;
 import org.josneto.gastos.dto.TransacaoRequest;
 import org.josneto.gastos.dto.TransacaoResponse;
 import org.josneto.gastos.exception.RecursoNaoEncontradoException;
@@ -15,6 +16,7 @@ import org.springframework.stereotype.Service;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.YearMonth;
+import java.util.List;
 
 @Service
 public class TransacaoService {
@@ -80,6 +82,12 @@ public class TransacaoService {
         BigDecimal rec = repository.somar(TipoTransacao.RECEITA, inicio, fim);
         BigDecimal desp = repository.somar(TipoTransacao.DESPESA, inicio, fim);
         return new SaldoResponse(rec, desp, rec.subtract(desp));
+    }
+
+    public List<TotalPorCategoria> totalPorCategoria(YearMonth mes){
+        LocalDate inicio = mes.atDay(1);
+        LocalDate fim = mes.atEndOfMonth();
+        return repository.totalPorCategoria(TipoTransacao.DESPESA, inicio, fim);
     }
 
     private Transacao buscarEntidade(Long id) {
