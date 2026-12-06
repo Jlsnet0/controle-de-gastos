@@ -1,5 +1,6 @@
 package org.josneto.gastos.service;
 
+import org.josneto.gastos.dto.SaldoResponse;
 import org.josneto.gastos.dto.TransacaoRequest;
 import org.josneto.gastos.dto.TransacaoResponse;
 import org.josneto.gastos.exception.RecursoNaoEncontradoException;
@@ -11,7 +12,9 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.YearMonth;
 
 @Service
 public class TransacaoService {
@@ -69,6 +72,14 @@ public class TransacaoService {
         transacao.setCategoria(categoria);
 
         return paraResponse(repository.save(transacao));
+    }
+
+    public SaldoResponse saldo(YearMonth mes){
+        LocalDate inicio = mes.atDay(1);
+        LocalDate fim = mes.atEndOfMonth();
+        BigDecimal rec = repository.somar(TipoTransacao.RECEITA, inicio, fim);
+        BigDecimal desp = repository.somar(TipoTransacao.DESPESA, inicio, fim);
+        return new SaldoResponse(rec, desp, rec.subtract(desp));
     }
 
     private Transacao buscarEntidade(Long id) {

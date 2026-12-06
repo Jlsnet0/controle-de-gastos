@@ -17,7 +17,7 @@ public class Transacao {
 
     private String descricao;
 
-    @Column(precision = 12, scale = 3)
+    @Column(precision = 12, scale = 2)
     private BigDecimal valor;
 
     private LocalDate data;
