@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+    <meta charset="utf-8">
+    <title>Controle de Gastos</title>
+</head>
+<body>
+<h1>Categorias</h1>
+<form id="form">
+    <input id="nome" placeholder="Nova categoria" required>
+    <button type="submit">Salvar</button>
+</form>
+<ul id="lista"></ul>
+
+<script>
+    const API = 'http://localhost:8080';
+
+    async function carregar() {
+        const res = await fetch(`${API}/categorias`);
+        const itens = await res.json();
+        document.getElementById('lista').innerHTML =
+            itens.map(c => `<li>${c.id} - ${c.nome}</li>`).join('');
+    }
+
+    document.getElementById('form').onsubmit = async (e) => {
+        e.preventDefault();
+        await fetch(`${API}/categorias`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ nome: document.getElementById('nome').value })
+        });
+        document.getElementById('nome').value = '';
+        carregar();
+    };
+
+    carregar();
+</script>
+</body>
+</html>
